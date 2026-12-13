@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         三国杀自走棋快捷助手
 // @namespace    http://tampermonkey.net/
-// @version      2.0.7
+// @version      2.0.6
 // @description  S11昭君出塞更新 [1-6]购买  [R]刷新  [F]锁定  [Shift+1]遣散手牌中最右侧卡牌  [Shift+2]使用最右侧锦囊(自动跳过黑名单)  [Shift+3]自动随征  [Shift+4]一键遣散指定吴国低星卡牌  [Alt+1]打开自动寻牌面板（如兵贵神速时使用）  [Alt+3]锦囊自动使用黑名单管理面板 [Alt+7]陈珪虚空触发丁奉并重新上阵  [Alt+9]遣散上阵区域最右侧卡牌  [Alt+0]上阵手牌中最右侧卡牌 [Space]跳过战斗 [Tab]禁用/启用三连控制 [Shift+R]强制刷新UI | 2x速度 | 事件+轮询刷新
 // @author       鲁班大王
 // @email		 caoyang@stu.sufe.edu.cn
@@ -62,7 +62,7 @@
         311080: "增兵减灶·四",
 		311052: "随机应变·六",
 		311081: "鸩毒·六",
-		//311034: "美人计·五"
+		311034: "美人计·五"
     };
     var SPELL_BLACKLIST = new Set(Object.keys(SPELL_BLACKLIST_DEFAULT).map(Number)); // 运行时黑名单 (Set, 用于快速查找)
 
@@ -74,20 +74,21 @@
 	
 	//261126版本小更新：shift+4自动遣散过快会被系统强制卡停，设置自动遣散的间隔时间
 	//261126测试，200ms会触发卡顿，300ms有时会卡顿，400ms基本不会卡顿
-	var AUTO_DISCARD_DELAY = 500;
+	var AUTO_DISCARD_DELAY = 300;
 
     // 候选卡牌列表（可扩展）：alt+2自动寻牌
     var CANDIDATE_CHESS = [
-        { name: '祢衡',     chessId: 21108191 },
-        { name: '陈珪',     chessId: 21108081 },
-		{ name: '张鲁',   chessId: 21108141 },
+        { name: '祢衡', chessId: 21108191 },
+        { name: '陈珪', chessId: 21108081 },
+		{ name: '张鲁', chessId: 21108141 },
 		{ name: '赵忠', chessId: 21105181 },
         { name: '南华老仙', chessId: 21108271 },
-        { name: '庞德公',   chessId: 21108221 },
-        { name: '蔡文姬',   chessId: 21108301 },
-        { name: '黄承彦',   chessId: 21108231 },
-        { name: '廖化',   chessId: 21102081 },
-        { name: '丁奉',   chessId: 21103051 },
+        { name: '庞德公', chessId: 21108221 },
+        { name: '蔡文姬', chessId: 21108301 },
+        { name: '黄承彦', chessId: 21108231 },
+        { name: '廖化', chessId: 21102081 },
+        { name: '丁奉', chessId: 21103051 },
+		{ name: '董绾', chessId: 21107191},
     ];
 
     // 自动购买状态（全局单例）
@@ -1002,13 +1003,14 @@
 			return false;
 		}
 
-	goodsIDsToDiscard.forEach(function (gid, index) {
-		setTimeout(function () {
-			if (typeof m.ReqShopRecycleChess === "function") {
-				m.ReqShopRecycleChess(gid);
-			}
-		}, index * AUTO_DISCARD_DELAY);   // 每张卡间隔 50ms
-	});
+		goodsIDsToDiscard.forEach(function (gid, index) {
+			setTimeout(function () {
+				if (typeof m.ReqShopRecycleChess === "function") {
+					m.ReqShopRecycleChess(gid);
+					refreshHandView(undefined, "manual");
+				}
+			}, index * AUTO_DISCARD_DELAY);   // 每张卡间隔 50ms
+		});
 
 		showToast("遣散 " + goodsIDsToDiscard.length + " 张目标卡牌");
 		return true;
@@ -1146,6 +1148,7 @@
         const goodsID = last.goodsID;
         if (typeof mgr.ReqShopRecycleChess !== "function") return false;
         mgr.ReqShopRecycleChess(goodsID);
+		refreshHandView(undefined, "manual");
         showToast("遣散手牌最右侧");
         return true;
     }
