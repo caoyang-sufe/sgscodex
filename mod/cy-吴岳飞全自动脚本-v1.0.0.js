@@ -16,6 +16,7 @@
     var running = false;
     var triplePatched = false;
     var pendingLineup = null;
+	var SLEEP_INTERVAL = 250 // 1126更新1秒5次限制，可调整INTERVAL，原始为100
 
     function sleep(ms) {
         return new Promise(function (resolve) { setTimeout(resolve, ms); });
@@ -229,7 +230,7 @@
         while (Date.now() < end) {
             var mgr = getManager();
             if (!mgr) {
-                await sleep(100);
+                await sleep(SLEEP_INTERVAL);
                 continue;
             }
 
@@ -247,7 +248,7 @@
                     emptySince = 0;
                 }
             }
-            await sleep(100);
+            await sleep(SLEEP_INTERVAL);
         }
         return true;
     }
@@ -286,7 +287,7 @@
             if (!await lineUpAsync(mgr, lingtong, null)) {
                 return false;
             }
-            await sleep(100);
+            await sleep(SLEEP_INTERVAL);
         }
 
         mgr = getManager();
@@ -299,7 +300,7 @@
             }
             if (typeof mgr.ReqShopRecycleChess !== 'function') return false;
             mgr.ReqShopRecycleChess(goodsId(card));
-            await sleep(120);
+            await sleep(SLEEP_INTERVAL);
         }
 
         return true;
@@ -315,7 +316,7 @@
         var end = Date.now() + timeout;
         while (Date.now() < end) {
             if (predicate()) return true;
-            await sleep(100);
+            await sleep(SLEEP_INTERVAL);
         }
         return predicate();
     }
@@ -336,7 +337,7 @@
         while (running) {
             var mgr = getManager();
             if (!mgr || mgr.phase !== 6 || !mgr.CanOperate) {
-                await sleep(100);
+                await sleep(SLEEP_INTERVAL);
                 continue;
             }
 
@@ -345,7 +346,7 @@
                     stop('商店刷新接口不存在');
                     return;
                 }
-                await sleep(100);
+                await sleep(SLEEP_INTERVAL);
                 continue;
             }
             var bought = await waitFor(function () {
@@ -372,7 +373,7 @@
                 stop('普通丁奉上阵或技能目标指定失败');
                 return;
             }
-            await sleep(100);
+            await sleep(SLEEP_INTERVAL);
 
             if (countOrdinaryDingfeng(getManager()) < 3) continue;
 
@@ -397,7 +398,7 @@
                 stop('金色丁奉上阵或技能目标指定失败');
                 return;
             }
-            await sleep(100);
+            await sleep(SLEEP_INTERVAL);
 
             var goldOnBoard = lineupCards(getManager()).find(function (card) {
                 return cardId(card) === GOLD_DINGFENG;
@@ -407,7 +408,7 @@
                 return;
             }
             getManager().ReqShopRecycleChess(goodsId(goldOnBoard));
-            await sleep(100);
+            await sleep(SLEEP_INTERVAL);
             setTripleBlocked(true);
         }
     }
