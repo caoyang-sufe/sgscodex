@@ -43,7 +43,7 @@
 |2.0.3|基于2.0.2更新，改进shit+4功能，遣散指定吴势力卡之前，先把葛玄作用在阵容末尾棋子后遣散（之前不会自动处理葛玄），将美人计添加到锦囊自动使用黑名单中|caoyang-sufe|261028|
 |2.0.4|新增陈珪快捷回手功能（陈珪BUG，该功能可以手动实现，但有失误率，适配alt+7触发）|caoyang-sufe|261105|
 |2.0.5|261126小更新后，操作过快会被系统强制卡顿（`OperationsPerSecondLimit=5, ScriptOperationPenaltyCD=5`，即1秒最多接受5次操作，否则罚时5秒），目前限制仅影响购买遣散，以及其他快捷操作（刷新、随征、使用锦囊），改进Shift+4设置遣散间隔时间（AUTO_DISCARD_DELAY，），并修改葛玄默认指定为最左侧棋子为目标（黄盖改为触发招募效果，由于黄盖默认会自动随征给最左侧，因此葛玄给到最左侧更好）|caoyang-sufe|261126|
-|2.0.6|从该版本开始，脚本支持自动更新（脚本头添加`@downloadURL`字段，使用jsdelivr自动更新，默认JS源在`./release/latest/TavernChessHelper.user.js`）。首次使用时，浏览器输入 https://cdn.jsdelivr.net/gh/caoyang-sufe/sgscodex@main/release/latest/TavernChessHelper.user.js 即可自动安装最新版本（jsdelivr 转发缓存大概有12小时延迟，也就是我更新版本后，12小时才会同步）。优化了shift+1（自动遣散最右侧卡牌）与shift+4（自动遣散指定吴卡）的手感，尽可能防止被系统罚站，详细看最新分P的视频演示。给alt+1（寻牌）和alt+3（锦囊黑名单）面板新增了一些卡牌（董绾、天降神兵）|caoyang-sufe|261213|
+|2.0.6|从该版本开始，脚本支持自动更新（脚本头添加`@downloadURL`字段，使用jsdelivr自动更新，默认JS源在`./release/latest/TavernChessHelper.user.js`）。首次使用时，浏览器输入 [https://cdn.jsdelivr.net/gh/caoyang-sufe/sgscodex@main/release/latest/TavernChessHelper.user.js](https://cdn.jsdelivr.net/gh/caoyang-sufe/sgscodex@main/release/latest/TavernChessHelper.user.js) 即可自动安装最新版本（jsdelivr 转发缓存大概有12小时延迟，也就是我更新版本后，12小时才会同步）。优化了shift+1（自动遣散最右侧卡牌）与shift+4（自动遣散指定吴卡）的手感，尽可能防止被系统罚站，详细看最新分P的视频演示。给alt+1（寻牌）和alt+3（锦囊黑名单）面板新增了一些卡牌（董绾、天降神兵）|caoyang-sufe|261213|
 
 
 2.0.2 版本更新使用的prompt：
