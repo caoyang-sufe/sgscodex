@@ -15,11 +15,13 @@
 
 ## 版本更新概览
 
-**视频教程（持续更新）**：**小抄目前仅支持在浏览器的篡改猴插件使用，不支持客户端使用**
+**视频教程（持续更新）**：**小抄目前仅支持在浏览器的篡改猴插件使用，不支持客户端使用**（安卓端移植见[https://www.bilibili.com/video/BV1EBUJzfEXg/](https://www.bilibili.com/video/BV1EBUJzfEXg/)）
 - [【JS】自走棋小抄改良](https://www.bilibili.com/video/BV1jrN36kEMN/)：
   - <font color=yellow><b>三国杀自走棋小抄完全免费开源，如果任何地方存在售卖请通知本人（B站私信或Issues里，或邮箱联系caoyang@stu.sufe.edu.cn）</b></font>
   - **有问题尽量在 issues 里说，B 站私信评论不一定及时回复。多听，多学，多看，慎言。先思考，再提问**
   - 关于如何抓包一将成名，数据包加解密教程，移步[https://github.com/caoyang-sufe/sgs_forward_looking](https://github.com/caoyang-sufe/sgs_forward_looking)
+
+
 
 **想要contribute本项目（如添加新功能）的小伙伴，可以创建Pull Request，只允许写入mod文件夹下的内容，提交格式为`署名-功能名-版本号.js`，任何包含其他修改的PR均不会被接受**
 
@@ -65,7 +67,7 @@ System Prompt:
 
 ```
 1. 附件1 ./release/三国杀自走棋快捷助手v2.0.4.js 中是一个自走棋游戏（类似炉石酒馆、月圆之夜）的辅助插件
-2. 附件2 ./readme.是该插件历史版本的更新日志
+2. 附件2 ./readme.md 是该插件历史版本的更新日志
 ```
 
 ---
