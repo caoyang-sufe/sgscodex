@@ -2045,8 +2045,7 @@
     // 从脚本头中提取 @description 的内容（硬编码，与头部保持一致）
     const descriptionText = 'Version 2.0.7 - by 鲁班大王\n[1-6]购买 [R]刷新 [F]锁定 [Space]跳过战斗\n[Shift+1]遣散手牌中最右侧卡牌\n[Shift+2]使用最右侧锦囊(自动跳过黑名单)\n[Shift+3]自动随征\n[Shift+4]一键遣散指定吴卡（排除黄盖/孙尚香/孙策/丁奉/葛玄）\n[Alt+1]打开自动寻牌面板\n[Alt+3]锦囊自动使用黑名单管理面板\n[Alt+7]陈珪虚空触发丁奉并重新上阵  \n[Alt+8]陈珪自动上阵回手并遣散\n[Alt+9]遣散上阵区域最右侧卡牌\n[Alt+0]上阵手牌中最右侧卡牌\n[Tab]禁用/启用三连控制\n[Shift+R]强制刷新UI';
 
-
-    // ========== 注入 CSS 动画 ==========
+    // ========== 注入 CSS 动画与关闭按钮样式 ==========
     const style = document.createElement('style');
     style.textContent = `
         @keyframes toastFadeIn {
@@ -2069,12 +2068,47 @@
                 transform: translateX(-50%) translateY(-16px) scale(0.96);
             }
         }
+        .toast-close-btn {
+            position: absolute;
+            top: 6px;
+            right: 10px;
+            width: 24px;
+            height: 24px;
+            border: none;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 20px;
+            line-height: 24px;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 50%;
+            padding: 0;
+            transition: background-color 0.2s ease, color 0.2s ease;
+            pointer-events: auto;
+        }
+        .toast-close-btn:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+            color: #fff;
+        }
     `;
     document.head.appendChild(style);
 
     // ========== 创建提示框 ==========
     const toast = document.createElement('div');
-    toast.innerText = descriptionText;
+
+    // 文本容器（独立出来，避免关闭按钮的 textContent 干扰）
+    const textEl = document.createElement('span');
+    textEl.innerText = descriptionText;
+    textEl.style.display = 'block';
+    textEl.style.paddingRight = '20px'; // 给关闭按钮留出空间，避免文字被遮挡
+    toast.appendChild(textEl);
+
+    // 关闭按钮
+    const closeBtn = document.createElement('button');
+    closeBtn.className = 'toast-close-btn';
+    closeBtn.textContent = '×';
+    closeBtn.setAttribute('aria-label', '关闭');
+    toast.appendChild(closeBtn);
 
     // 基础样式：毛玻璃质感 + 渐变边框 + 柔和阴影
     Object.assign(toast.style, {
@@ -2092,13 +2126,13 @@
         // 文字样式
         color: '#f5f5f7',
         fontSize: '15px',
-        //fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
         fontFamily: 'KaiTi, "楷体", STKaiti, "华文楷体", serif',
         fontWeight: '500',
         lineHeight: '1.6',
         letterSpacing: '0.2px',
         textAlign: 'left',
         wordBreak: 'break-word',
+        whiteSpace: 'pre-line',
 
         // 尺寸与间距
         padding: '14px 28px',
@@ -2111,33 +2145,32 @@
 
         // 层级与交互
         zIndex: '2147483647',
-        pointerEvents: 'none',
+        pointerEvents: 'auto', // 允许点击关闭按钮
         userSelect: 'none',
-        cursor: 'default',
 
-        // 动画准备（由 keyframes 控制，这里仅确保初始过渡不冲突）
-        willChange: 'opacity, transform',
-		
-		// 换行适配
-		whiteSpace: 'pre-line'
+        // 动画准备
+        willChange: 'opacity, transform'
     });
 
     document.body.appendChild(toast);
 
     // ========== 渐显进场 ==========
-    // 使用 requestAnimationFrame 确保初始样式已应用，再触发动画
     requestAnimationFrame(() => {
         requestAnimationFrame(() => {
             toast.style.animation = 'toastFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards';
         });
     });
 
-    // ========== 5秒后渐隐出场 ==========
-    setTimeout(() => {
-        // 将当前动画状态固定为 forwards，再切换到出场动画
+    // ========== 渐隐出场的封装函数 ==========
+    let hideTimer = null;
+    function hideToast() {
+        if (!toast.parentNode) return;          // 已移除则跳过
+        if (hideTimer) {
+            clearTimeout(hideTimer);
+            hideTimer = null;
+        }
         toast.style.animation = 'toastFadeOut 0.45s cubic-bezier(0.55, 0, 0.78, 0.2) forwards';
 
-        // 动画结束后移除元素
         toast.addEventListener('animationend', function handler(e) {
             if (e.animationName === 'toastFadeOut') {
                 toast.removeEventListener('animationend', handler);
@@ -2151,6 +2184,17 @@
                 toast.remove();
             }
         }, 1200);
-    }, 10000);
+    }
+
+    // ========== 5 秒后自动渐隐 ==========
+    hideTimer = setTimeout(() => {
+        hideToast();
+    }, 5000);
+
+    // ========== 点击关闭按钮立即渐隐 ==========
+    closeBtn.addEventListener('click', (e) => {
+        e.stopPropagation(); // 避免点击事件冒泡到页面
+        hideToast();
+    });
 
 })();
