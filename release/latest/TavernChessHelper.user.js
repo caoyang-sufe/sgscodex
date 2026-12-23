@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         三国杀自走棋快捷助手
 // @namespace    http://tampermonkey.net/
-// @version      2.0.6
-// @description  S11昭君出塞更新 [1-6]购买  [R]刷新  [F]锁定  [Shift+1]遣散手牌中最右侧卡牌  [Shift+2]使用最右侧锦囊(自动跳过黑名单)  [Shift+3]自动随征  [Shift+4]一键遣散指定吴国低星卡牌  [Alt+1]打开自动寻牌面板（如兵贵神速时使用）  [Alt+3]锦囊自动使用黑名单管理面板 [Alt+7]陈珪虚空触发丁奉并重新上阵  [Alt+9]遣散上阵区域最右侧卡牌  [Alt+0]上阵手牌中最右侧卡牌 [Space]跳过战斗 [Tab]禁用/启用三连控制 [Shift+R]强制刷新UI | 2x速度 | 事件+轮询刷新
+// @version      2.0.7
+// @description  S11昭君出塞更新 [1-6]购买  [R]刷新  [F]锁定  [Shift+1]遣散手牌中最右侧卡牌  [Shift+2]使用最右侧锦囊(自动跳过黑名单)  [Shift+3]自动随征  [Shift+4]一键遣散指定吴国低星卡牌  [Alt+1]打开自动寻牌面板（如兵贵神速时使用）  [Alt+3]锦囊自动使用黑名单管理面板 [Alt+7]陈珪虚空触发丁奉并重新上阵  [Alt+9]遣散上阵区域最右侧卡牌  [Alt+0]上阵手牌中最右侧卡牌 [Space]跳过战斗 [Tab]禁用/启用三连控制 [Shift+R]强制刷新UI/事件+轮询刷新
 // @author       鲁班大王
 // @email		 caoyang@stu.sufe.edu.cn
 // @downloadURL	 https://cdn.jsdelivr.net/gh/caoyang-sufe/sgscodex@main/release/latest/TavernChessHelper.user.js
@@ -2039,5 +2039,118 @@
     console.info("  Alt+9遣散战斗区最右 | Alt+0上阵最右 | R刷新 | F锁定 | 空格跳过 | Tab切换三连状态 | Shift+R强制刷新UI");
     console.info("  当前锦囊黑名单 (" + SPELL_BLACKLIST.size + " 个): " + 
         Array.from(SPELL_BLACKLIST).map(function(id) { return SPELL_BLACKLIST_DEFAULT[id] || id; }).join('、'));
+
+
+
+    // 从脚本头中提取 @description 的内容（硬编码，与头部保持一致）
+    const descriptionText = 'Version 2.0.7 - by 鲁班大王\n[1-6]购买 [R]刷新 [F]锁定 [Space]跳过战斗\n[Shift+1]遣散手牌中最右侧卡牌\n[Shift+2]使用最右侧锦囊(自动跳过黑名单)\n[Shift+3]自动随征\n[Shift+4]一键遣散指定吴卡（排除黄盖/孙尚香/孙策/丁奉/葛玄）\n[Alt+1]打开自动寻牌面板\n[Alt+3]锦囊自动使用黑名单管理面板\n[Alt+7]陈珪虚空触发丁奉并重新上阵  \n[Alt+8]陈珪自动上阵回手并遣散\n[Alt+9]遣散上阵区域最右侧卡牌\n[Alt+0]上阵手牌中最右侧卡牌\n[Tab]禁用/启用三连控制\n[Shift+R]强制刷新UI';
+
+
+    // ========== 注入 CSS 动画 ==========
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes toastFadeIn {
+            0% {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-16px) scale(0.96);
+            }
+            100% {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0) scale(1);
+            }
+        }
+        @keyframes toastFadeOut {
+            0% {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-16px) scale(0.96);
+            }
+        }
+    `;
+    document.head.appendChild(style);
+
+    // ========== 创建提示框 ==========
+    const toast = document.createElement('div');
+    toast.innerText = descriptionText;
+
+    // 基础样式：毛玻璃质感 + 渐变边框 + 柔和阴影
+    Object.assign(toast.style, {
+        position: 'fixed',
+        top: '24px',
+        left: '50%',
+        transform: 'translateX(-50%) translateY(-16px) scale(0.96)',
+        opacity: '0',
+
+        // 毛玻璃效果
+        backgroundColor: 'rgba(30, 30, 40, 0.72)',
+        backdropFilter: 'blur(14px) saturate(160%)',
+        WebkitBackdropFilter: 'blur(14px) saturate(160%)',
+
+        // 文字样式
+        color: '#f5f5f7',
+        fontSize: '15px',
+        //fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+        fontFamily: 'KaiTi, "楷体", STKaiti, "华文楷体", serif',
+        fontWeight: '500',
+        lineHeight: '1.6',
+        letterSpacing: '0.2px',
+        textAlign: 'left',
+        wordBreak: 'break-word',
+
+        // 尺寸与间距
+        padding: '14px 28px',
+        maxWidth: 'min(80vw, 640px)',
+        borderRadius: '14px',
+
+        // 边框与阴影
+        border: '1px solid rgba(255, 255, 255, 0.14)',
+        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.08)',
+
+        // 层级与交互
+        zIndex: '2147483647',
+        pointerEvents: 'none',
+        userSelect: 'none',
+        cursor: 'default',
+
+        // 动画准备（由 keyframes 控制，这里仅确保初始过渡不冲突）
+        willChange: 'opacity, transform',
+		
+		// 换行适配
+		whiteSpace: 'pre-line'
+    });
+
+    document.body.appendChild(toast);
+
+    // ========== 渐显进场 ==========
+    // 使用 requestAnimationFrame 确保初始样式已应用，再触发动画
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            toast.style.animation = 'toastFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards';
+        });
+    });
+
+    // ========== 5秒后渐隐出场 ==========
+    setTimeout(() => {
+        // 将当前动画状态固定为 forwards，再切换到出场动画
+        toast.style.animation = 'toastFadeOut 0.45s cubic-bezier(0.55, 0, 0.78, 0.2) forwards';
+
+        // 动画结束后移除元素
+        toast.addEventListener('animationend', function handler(e) {
+            if (e.animationName === 'toastFadeOut') {
+                toast.removeEventListener('animationend', handler);
+                toast.remove();
+            }
+        });
+
+        // 兜底：若 animationend 未触发，1.2 秒后强制移除
+        setTimeout(() => {
+            if (toast.parentNode) {
+                toast.remove();
+            }
+        }, 1200);
+    }, 10000);
 
 })();
