@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         三国杀自走棋快捷助手
 // @namespace    http://tampermonkey.net/
-// @version      2.0.7
-// @description  S11昭君出塞更新 [1-6]购买  [R]刷新  [F]锁定  [Shift+1]遣散手牌中最右侧卡牌  [Shift+2]使用最右侧锦囊(自动跳过黑名单)  [Shift+3]自动随征  [Shift+4]一键遣散指定吴国低星卡牌  [Alt+1]打开自动寻牌面板（如兵贵神速时使用）  [Alt+3]锦囊自动使用黑名单管理面板 [Alt+7]陈珪虚空触发丁奉并重新上阵  [Alt+9]遣散上阵区域最右侧卡牌  [Alt+0]上阵手牌中最右侧卡牌 [Space]跳过战斗 [Tab]禁用/启用三连控制 [Shift+R]强制刷新UI/事件+轮询刷新
+// @version      2.0.8
+// @description  S11昭君出塞更新 [1-6]购买  [R]刷新  [F]锁定  [Shift+1]遣散手牌中最右侧卡牌  [Shift+2]使用最右侧锦囊(自动跳过黑名单)  [Shift+3]自动随征  [Shift+4]一键遣散指定吴国低星卡牌  [Shift+5]将最右侧手牌调到最左侧  [Alt+1]打开自动寻牌面板（如兵贵神速时使用）  [Alt+3]锦囊自动使用黑名单管理面板 [Alt+7]陈珪虚空触发丁奉并重新上阵  [Alt+9]遣散上阵区域最右侧卡牌  [Alt+0]上阵手牌中最右侧卡牌 [Space]跳过战斗 [Tab]禁用/启用三连控制 [Shift+R]强制刷新UI/事件+轮询刷新
 // @author       鲁班大王
 // @email		 caoyang@stu.sufe.edu.cn
 // @downloadURL	 https://cdn.jsdelivr.net/gh/caoyang-sufe/sgscodex@main/release/latest/TavernChessHelper.user.js
@@ -208,6 +208,146 @@
 
             return refreshed;
         } catch(e) { return false; }
+    }
+
+    function propertyCanSet(obj, propertyName) {
+        let current = obj;
+        while (current) {
+            const descriptor = Object.getOwnPropertyDescriptor(current, propertyName);
+            if (descriptor) {
+                if ("value" in descriptor) return descriptor.writable !== false;
+                return typeof descriptor.set === "function";
+            }
+            current = Object.getPrototypeOf(current);
+        }
+        return true;
+    }
+
+    function setHandChessFallback(manager, newHand) {
+        const validHand = newHand.filter(card =>
+            card && (card.goodsID || card.GoodsID));
+        const selfInfo = manager.SelfInfo || manager.selfInfo;
+
+        if (selfInfo) {
+            // TavernChessPlayer.HandChess 是只 getter，
+            // getter 返回 this.handChess，所以更新底层 handChess。
+            selfInfo.handChess = validHand;
+        }
+
+        try {
+            if (manager.handChess !== undefined) {
+                manager.handChess = validHand;
+            }
+        } catch(e) {}
+
+        if (typeof manager.SendEvent === "function") {
+            manager.SendEvent("UI_UPDATE_HAND_CARD_NUM");
+            manager.SendEvent("UI_UPDATE_HAND_CARD");
+        }
+        if (typeof manager.event === "function") {
+            manager.event("UI_UPDATE_HAND_CARD_NUM");
+            manager.event("UI_UPDATE_HAND_CARD");
+        }
+        return true;
+    }
+
+    function callSetHandChess(manager, newHand) {
+        const selfInfo = manager.SelfInfo || manager.selfInfo;
+        const originalSetCanWrite =
+            propertyCanSet(manager, "HandChess") &&
+            (!selfInfo || propertyCanSet(selfInfo, "HandChess"));
+
+        if (typeof window.setHandChess === "function" && originalSetCanWrite) {
+            try {
+                return window.setHandChess(newHand);
+            } catch(e) {
+                console.warn("[Shift+5] window.setHandChess 失败，改用兼容 fallback", e);
+            }
+        }
+        return setHandChessFallback(manager, newHand);
+    }
+
+    function sortCardUIsByHand(cardView, hand) {
+        if (!cardView || !Array.isArray(cardView.cardUIs)) return false;
+        const rank = new Map();
+
+        hand.forEach((card, index) => {
+            const goodsID = card && (card.goodsID || card.GoodsID);
+            if (goodsID != null) rank.set(goodsID, index);
+        });
+
+        cardView.cardUIs.sort((a, b) => {
+            const aGoodsID = a && (a.GoodsID ||
+                (a.ServerInfo && (a.ServerInfo.goodsID || a.ServerInfo.GoodsID)));
+            const bGoodsID = b && (b.GoodsID ||
+                (b.ServerInfo && (b.ServerInfo.goodsID || b.ServerInfo.GoodsID)));
+            const aRank = rank.has(aGoodsID) ? rank.get(aGoodsID) : 999999;
+            const bRank = rank.has(bGoodsID) ? rank.get(bGoodsID) : 999999;
+            return aRank - bRank;
+        });
+        return true;
+    }
+
+    function refreshHandViewReorder(manager, hand) {
+        const scene = getScene();
+        const cardView = scene && scene.cardView;
+        if (!cardView) return false;
+
+        if (typeof cardView.updateCardsByServer === "function") {
+            cardView.updateCardsByServer(true, true);
+        }
+        sortCardUIsByHand(cardView, hand);
+
+        if (typeof cardView.ReorderCardUIs === "function") {
+            cardView.ReorderCardUIs();
+        } else if (typeof cardView.layoutsPos === "function") {
+            cardView.layoutsPos(true);
+        } else if (typeof cardView.Calibration === "function") {
+            cardView.Calibration(true);
+        } else {
+            return false;
+        }
+
+        if (typeof manager.SendEvent === "function") {
+            manager.SendEvent("UI_UPDATE_HAND_CARD");
+        }
+        if (typeof manager.event === "function") {
+            manager.event("UI_UPDATE_HAND_CARD");
+        }
+        return true;
+    }
+
+    function moveRightmostHandToLeft() {
+        const manager = getManager();
+        if (!manager) {
+            showToast("管理器未就绪");
+            return false;
+        }
+
+        const hand = manager.HandChess || manager.handChess || [];
+        if (!Array.isArray(hand) || hand.length < 2) {
+            showToast("手牌不足两张");
+            return false;
+        }
+
+        const newHand = hand.slice();
+        const rightmost = newHand.pop();
+        newHand.unshift(rightmost);
+
+        if (!callSetHandChess(manager, newHand)) {
+            showToast("手牌顺序修改失败");
+            return false;
+        }
+
+        const currentHand = manager.HandChess || manager.handChess || newHand;
+        const refreshed = refreshHandViewReorder(manager, currentHand);
+        console.info("[Shift+5] 最右侧卡牌已调到最左侧",
+            "goodsID=", rightmost && (rightmost.goodsID || rightmost.GoodsID),
+            "UI刷新=", refreshed,
+            "newHand=", currentHand.map(card =>
+                card && (card.goodsID || card.GoodsID)));
+        showToast(refreshed ? "最右侧手牌已调到最左侧" : "顺序已修改，UI刷新失败");
+        return refreshed;
     }
 
     // ── 事件绑定 ──
@@ -1721,6 +1861,7 @@
 
 
 
+
 	
     // ── 使用最右侧锦囊（Shift+2，跳过黑名单） ──
     function useRightmostSpell() {
@@ -1954,6 +2095,13 @@
             return;
         }
 
+        // Shift+5 将最右侧手牌调到最左侧
+        if (e.code === 'Digit5' && e.shiftKey) {
+            e.preventDefault();
+            moveRightmostHandToLeft();
+            return;
+        }
+
         // Tab 切换三连状态
         if (e.key === 'Tab') {
             e.preventDefault();
@@ -2034,7 +2182,7 @@
         setTimeout(bindEvents, 1000);
     }
     console.info("[AutoChess] v1.0.3 已启动");
-    console.info("  1-6购买 | Shift+1遣散手牌最右 | Shift+2使用最右侧锦囊(跳过黑名单) | Shift+3自动随征 | Shift+4一键遣散指定卡牌");
+    console.info("  1-6购买 | Shift+1遣散手牌最右 | Shift+2使用最右侧锦囊(跳过黑名单) | Shift+3自动随征 | Shift+4一键遣散指定卡牌 | Shift+5最右手牌调到最左");
     console.info("  Alt+1自动购买祢衡 | Alt+2自动购买庞德公 | Alt+3锦囊自动使用配置");
     console.info("  Alt+9遣散战斗区最右 | Alt+0上阵最右 | R刷新 | F锁定 | 空格跳过 | Tab切换三连状态 | Shift+R强制刷新UI");
     console.info("  当前锦囊黑名单 (" + SPELL_BLACKLIST.size + " 个): " + 
@@ -2043,7 +2191,7 @@
 
 
     // 从脚本头中提取 @description 的内容（硬编码，与头部保持一致）
-    const descriptionText = 'Version 2.0.7 - by 鲁班大王\n[1-6]购买 [R]刷新 [F]锁定 [Space]跳过战斗\n[Shift+1]遣散手牌中最右侧卡牌\n[Shift+2]使用最右侧锦囊(自动跳过黑名单)\n[Shift+3]自动随征\n[Shift+4]一键遣散指定吴卡（排除黄盖/孙尚香/孙策/丁奉/葛玄）\n[Alt+1]打开自动寻牌面板\n[Alt+3]锦囊自动使用黑名单管理面板\n[Alt+7]陈珪虚空触发丁奉并重新上阵  \n[Alt+8]陈珪自动上阵回手并遣散\n[Alt+9]遣散上阵区域最右侧卡牌\n[Alt+0]上阵手牌中最右侧卡牌\n[Tab]禁用/启用三连控制\n[Shift+R]强制刷新UI';
+    const descriptionText = 'Version 2.0.8 - by 鲁班大王\n[1-6]购买 [R]刷新 [F]锁定 [Space]跳过战斗\n[Shift+1]遣散手牌中最右侧卡牌\n[Shift+2]使用最右侧锦囊(自动跳过黑名单)\n[Shift+3]自动随征\n[Shift+4]一键遣散指定吴卡（排除黄盖/孙尚香/孙策/丁奉/葛玄）\n[Shift+5]将最右侧手牌调到最左侧\n[Alt+1]打开自动寻牌面板\n[Alt+3]锦囊自动使用黑名单管理面板\n[Alt+7]陈珪虚空触发丁奉并重新上阵  \n[Alt+8]陈珪自动上阵回手并遣散\n[Alt+9]遣散上阵区域最右侧卡牌\n[Alt+0]上阵手牌中最右侧卡牌\n[Tab]禁用/启用三连控制\n[Shift+R]强制刷新UI';
 
     // ========== 注入 CSS 动画与关闭按钮样式 ==========
     const style = document.createElement('style');

@@ -543,3 +543,61 @@ setHandChess([
     { goodsID: 1003, spellID: 2024210036, name: '洞烛先机' }
 ])
 
+setHandChess(
+[
+    {
+        "goodsID": 1608,
+        "spellID": 311034,
+        "createTime": 1798541929
+    },
+    {
+        "goodsID": 319,
+        "chessID": 21105031,
+        "hp": 4,
+        "attack": 3,
+        "createTime": 1798542009,
+        "source": 1,
+        "totalHp": 4,
+        "totalAttack": 3,
+        "skills": [
+            {
+                "skillID": 350511
+            }
+        ],
+        "minionTypes": [
+            "CHESSMTHanShi"
+        ]
+    },
+    {
+        "goodsID": 1664,
+        "chessID": 21106151,
+        "hp": 9,
+        "attack": 7,
+        "createTime": 1798542004,
+        "source": 3,
+        "totalHp": 9,
+        "totalAttack": 7,
+        "skills": [
+            {
+                "skillID": 361011
+            },
+            {
+                "skillID": 461011
+            }
+        ],
+        "mapBuffTyp": {
+            "36101101": {
+                "buffID": 36101101,
+                "buffValue": 1,
+                "buffCount": 1,
+                "buffIndex": 1,
+                "fromSkillID": 361011,
+                "fromSkillCount": 1
+            }
+        },
+        "minionTypes": [
+            "CHESSMTXiLiang"
+        ]
+    }
+]
+)
