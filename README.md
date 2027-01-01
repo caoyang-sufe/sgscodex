@@ -48,6 +48,7 @@
 |2.0.6|基于2.0.5更新，从该版本开始，脚本支持自动更新（也可手动在篡改猴管理面板中点击更新按钮）。首次使用时，浏览器输入 [https://cdn.jsdelivr.net/gh/caoyang-sufe/sgscodex@main/release/latest/TavernChessHelper.user.js](https://cdn.jsdelivr.net/gh/caoyang-sufe/sgscodex@main/release/latest/TavernChessHelper.user.js) 即可自动安装最新版本，访问后看到返回成功的提示。优化了shift+1（自动遣散最右侧卡牌）与shift+4（自动遣散指定吴卡）的手感，尽可能防止被系统罚站，详细看最新分P的视频演示。给alt+1（寻牌）和alt+3（锦囊黑名单）面板新增了一些卡牌（董绾、天降神兵）|caoyang-sufe|261213|
 |2.0.7|基于2.0.6更新，新增启动时弹窗信息显示，展示版本更新内容与快捷键键位说明，给新用户更好的使用体验|caoyang-sufe|261223|
 |2.0.8|基于2.0.7更新，新增功能将最右侧卡牌调换到最左侧，快捷键shift+5触发（如用于把随征卡移动到最右侧方便alt+0上阵）|caoyang-sufe|261229|
+|3.0.0|基于2.0.8更新，更新至S12赛季玄奘西行适配|caoyang-sufe|270101|
 
 2.0.2 版本更新使用的prompt：
 
