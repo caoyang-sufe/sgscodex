@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         三国杀自走棋快捷助手
 // @namespace    http://tampermonkey.net/
-// @version      3.0.0
-// @description  S11昭君出塞更新 [1-6]购买  [R]刷新  [F]锁定  [Shift+1]遣散手牌中最右侧卡牌  [Shift+2]使用最右侧锦囊(自动跳过黑名单)  [Shift+3]自动随征  [Shift+4]一键遣散指定吴国低星卡牌  [Shift+5]将最右侧手牌调到最左侧  [Alt+1]打开自动寻牌面板（如兵贵神速时使用）  [Alt+3]锦囊自动使用黑名单管理面板 [Alt+7]陈珪虚空触发丁奉并重新上阵  [Alt+9]遣散上阵区域最右侧卡牌  [Alt+0]上阵手牌中最右侧卡牌 [Space]跳过战斗 [Tab]禁用/启用三连控制 [Shift+R]强制刷新UI/事件+轮询刷新
+// @version      3.0.1
+// @description  S12玄奘西行更新 [1-6]购买  [R]刷新  [F]锁定  [Shift+1]遣散手牌中最右侧卡牌  [Shift+2]使用最右侧锦囊(自动跳过黑名单)  [Shift+3]自动随征  [Shift+4]一键遣散指定吴国低星卡牌  [Shift+5]将最右侧手牌调到最左侧  [Alt+1]打开自动寻牌面板（如兵贵神速时使用）  [Alt+3]锦囊自动使用黑名单管理面板 [Alt+7]陈珪虚空触发丁奉并重新上阵  [Alt+9]遣散上阵区域最右侧卡牌  [Alt+0]上阵手牌中最右侧卡牌 [Space]跳过战斗 [Tab]禁用/启用三连控制 [Shift+R]强制刷新UI/事件+轮询刷新
 // @author       鲁班大王
 // @email		 caoyang@stu.sufe.edu.cn
 // @downloadURL	 https://cdn.jsdelivr.net/gh/caoyang-sufe/sgscodex@main/release/latest/TavernChessHelper.user.js
@@ -26,7 +26,6 @@
 
     // ── 随征卡ID列表 ──
     var FOLLOWUP_CHESS_IDS = [
-        '21103071', '21103072', // 黄盖
         '21201061', '21201062', // 薛灵芸
         '21204141', '21204142', // 马元义
         '21207101', '21207102', // 张勋
@@ -40,7 +39,7 @@
         21203011, 21203021, 21203031, 21203041, 21203061, 21203091,
         21203101, 21203111, 21203121, 21203131, 21203141, 21203151,
         21203161, 21203191, 21203201, 21203221, 21203231,
-        21203241
+        21203241, 21103071' // 270101 黄盖放到这里也遣散了
     ];
     var TARGET_DISCARD_SET = new Set(TARGET_DISCARD_CHESS_IDS);
 
@@ -1024,10 +1023,21 @@
 			//	}
 			//}
 			
-			// 261126：找当前 lineup 最左侧侧棋子作为技能目标
+			// // 261126：找当前 lineup 最左侧侧棋子作为技能目标
+			// var targetGoodsID = 0;
+			// var battle = m.BattleChess || [];
+			// for (var bi = 0; bi < battle.length; bi++) {
+			//	var bc = battle[bi];
+			//	if (bc && (bc.goodsID || bc.GoodsID)) {
+			//		targetGoodsID = bc.goodsID || bc.GoodsID;
+			//		break;
+			//	}
+			// }
+			
+			// 270101：S12黄盖删除，重新改回指定最右侧棋子位咪表
 			var targetGoodsID = 0;
 			var battle = m.BattleChess || [];
-			for (var bi = 0; bi < battle.length; bi++) {
+			for (var bi = battle.length - 1; bi >= 0; bi--) {
 				var bc = battle[bi];
 				if (bc && (bc.goodsID || bc.GoodsID)) {
 					targetGoodsID = bc.goodsID || bc.GoodsID;
@@ -2192,7 +2202,7 @@
 
 
     // 从脚本头中提取 @description 的内容（硬编码，与头部保持一致）
-    const descriptionText = 'Version 3.0.0 - by 鲁班大王\n[1-6]购买 [R]刷新 [F]锁定 [Space]跳过战斗\n[Shift+1]遣散手牌中最右侧卡牌\n[Shift+2]使用最右侧锦囊(自动跳过黑名单)\n[Shift+3]自动随征\n[Shift+4]一键遣散指定吴卡（排除黄盖/孙尚香/孙策/丁奉/葛玄）\n[Shift+5]将最右侧手牌调到最左侧\n[Alt+1]打开自动寻牌面板\n[Alt+3]锦囊自动使用黑名单管理面板\n[Alt+7]陈珪虚空触发丁奉并重新上阵  \n[Alt+8]陈珪自动上阵回手并遣散\n[Alt+9]遣散上阵区域最右侧卡牌\n[Alt+0]上阵手牌中最右侧卡牌\n[Tab]禁用/启用三连控制\n[Shift+R]强制刷新UI';
+    const descriptionText = 'Version 3.0.1 - by 鲁班大王\n[1-6]购买 [R]刷新 [F]锁定 [Space]跳过战斗\n[Shift+1]遣散手牌中最右侧卡牌\n[Shift+2]使用最右侧锦囊(自动跳过黑名单)\n[Shift+3]自动随征\n[Shift+4]一键遣散指定吴卡（排除黄盖/孙尚香/孙策/丁奉/葛玄）\n[Shift+5]将最右侧手牌调到最左侧\n[Alt+1]打开自动寻牌面板\n[Alt+3]锦囊自动使用黑名单管理面板\n[Alt+7]陈珪虚空触发丁奉并重新上阵  \n[Alt+8]陈珪自动上阵回手并遣散\n[Alt+9]遣散上阵区域最右侧卡牌\n[Alt+0]上阵手牌中最右侧卡牌\n[Tab]禁用/启用三连控制\n[Shift+R]强制刷新UI';
 
     // ========== 注入 CSS 动画与关闭按钮样式 ==========
     const style = document.createElement('style');
