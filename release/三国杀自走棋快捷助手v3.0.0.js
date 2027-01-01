@@ -2192,7 +2192,7 @@
 
 
     // 从脚本头中提取 @description 的内容（硬编码，与头部保持一致）
-    const descriptionText = 'Version 2.0.8 - by 鲁班大王\n[1-6]购买 [R]刷新 [F]锁定 [Space]跳过战斗\n[Shift+1]遣散手牌中最右侧卡牌\n[Shift+2]使用最右侧锦囊(自动跳过黑名单)\n[Shift+3]自动随征\n[Shift+4]一键遣散指定吴卡（排除黄盖/孙尚香/孙策/丁奉/葛玄）\n[Shift+5]将最右侧手牌调到最左侧\n[Alt+1]打开自动寻牌面板\n[Alt+3]锦囊自动使用黑名单管理面板\n[Alt+7]陈珪虚空触发丁奉并重新上阵  \n[Alt+8]陈珪自动上阵回手并遣散\n[Alt+9]遣散上阵区域最右侧卡牌\n[Alt+0]上阵手牌中最右侧卡牌\n[Tab]禁用/启用三连控制\n[Shift+R]强制刷新UI';
+    const descriptionText = 'Version 3.0.0 - by 鲁班大王\n[1-6]购买 [R]刷新 [F]锁定 [Space]跳过战斗\n[Shift+1]遣散手牌中最右侧卡牌\n[Shift+2]使用最右侧锦囊(自动跳过黑名单)\n[Shift+3]自动随征\n[Shift+4]一键遣散指定吴卡（排除黄盖/孙尚香/孙策/丁奉/葛玄）\n[Shift+5]将最右侧手牌调到最左侧\n[Alt+1]打开自动寻牌面板\n[Alt+3]锦囊自动使用黑名单管理面板\n[Alt+7]陈珪虚空触发丁奉并重新上阵  \n[Alt+8]陈珪自动上阵回手并遣散\n[Alt+9]遣散上阵区域最右侧卡牌\n[Alt+0]上阵手牌中最右侧卡牌\n[Tab]禁用/启用三连控制\n[Shift+R]强制刷新UI';
 
     // ========== 注入 CSS 动画与关闭按钮样式 ==========
     const style = document.createElement('style');
